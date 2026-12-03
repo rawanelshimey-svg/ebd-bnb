@@ -4,7 +4,7 @@ import {
   addListing,
   updateListing,
   removeListing
-} from "../models/Listing.js";
+} from "../../models/Listing.js";
 
 export async function handleGetAll(req, res) {
   try {

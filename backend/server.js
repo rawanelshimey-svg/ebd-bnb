@@ -1,6 +1,6 @@
 import express from "express";
 import { connectDB } from "./db.js";
-import listingRoutes from "./routes/listingRoutes.js";
+import listingRoutes from "./backend/controllers/routes/listingRoutes.js";
 import dns from "node:dns";
 
 dns.setServers(["8.8.8.8"]);

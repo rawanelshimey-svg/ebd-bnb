@@ -6,7 +6,7 @@ import {
   handleCreate,
   handleUpdate,
   handleDelete
-} from "../controllers/listingController.js";
+} from "../listingController.js";
 
 const router = express.Router();
 

@@ -1,10 +1,17 @@
 import express from "express";
-import mongoose from "mongoose";
 import { connectDB } from "./db.js";
 import dns from "node:dns";
-import Listing from "./Listing.js";
+
+import {
+  getAllListings,
+  getListingById,
+  addListing,
+  updateListing,
+  removeListing
+} from "./models/Listing.js";
 
 dns.setServers(["8.8.8.8"]);
+
 const app = express();
 
 // ========== MIDDLEWARE ==========
@@ -17,47 +24,14 @@ app.use((req, res, next) => {
 app.use(express.json());
 
 
-// ========== MODEL ==========
-// Model
-function getAllListings() { 
-  return listings;
-}
-
-function getListingById(id) {
- return listings.find((listing) => listing.id === id);
-}
-
-function addListing(data) { 
-  const listing = {
-    id: nextId++, 
-    title: data.title,
-    pricePerNight: data.pricePerNight,
- };
- listings.push(listing); 
- return listing;
-}
-
-function updateListing(id, data) {
-  const listing = getListingById(id);
-   if (listing) {
-    listing.title = data.title; 
-    listing.pricePerNight = data.pricePerNight;
- }
- return listing;
-}
-
-function removeListing(id) {
- const listing = getListingById(id);
- listings = listings.filter((item) => item.id !== id); 
- return listing;
-}
+// MODEL - Moved to models/Listing.js
 
 //Controller
 // ========== CONTROLLERS ==========
 
 async function handleGetAll(req, res) {
   try {
-    const listings = await Listing.find();
+    const listings = await getAllListings();
     res.json(listings);
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch listings" });
@@ -69,13 +43,7 @@ async function handleGetOne(req, res) {
   try {
     const { id } = req.params;
 
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(404).json({
-        error: "Listing not found"
-      });
-    }
-
-    const listing = await Listing.findById(id);
+    const listing = await getListingById(id);
 
     if (!listing) {
       return res.status(404).json({
@@ -103,7 +71,7 @@ async function handleCreate(req, res) {
       });
     }
 
-    const newListing = await Listing.create({
+    const newListing = await addListing({
       title,
       pricePerNight
     });
@@ -122,17 +90,7 @@ async function handleUpdate(req, res) {
   try {
     const { id } = req.params;
 
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        error: "Invalid listing ID"
-      });
-    }
-
-    const updatedListing = await Listing.findByIdAndUpdate(
-      id,
-      req.body,
-      { new: true, runValidators: true }
-    );
+    const updatedListing = await updateListing(id, req.body);
 
     if (!updatedListing) {
       return res.status(404).json({
@@ -154,13 +112,7 @@ async function handleDelete(req, res) {
   try {
     const { id } = req.params;
 
-    if (!mongoose.isValidObjectId(id)) {
-      return res.status(404).json({
-        error: "Listing not found"
-      });
-    }
-
-    const deletedListing = await Listing.findByIdAndDelete(id);
+    const deletedListing = await removeListing(id);
 
     if (!deletedListing) {
       return res.status(404).json({

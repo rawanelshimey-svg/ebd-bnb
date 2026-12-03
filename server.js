@@ -75,14 +75,13 @@ async function handleGetAll(req, res) {
 }
 
 
-
 async function handleGetOne(req, res) {
   try {
     const { id } = req.params;
 
     if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        error: "Invalid listing ID"
+      return res.status(404).json({
+        error: "Listing not found"
       });
     }
 
@@ -166,8 +165,8 @@ async function handleDelete(req, res) {
     const { id } = req.params;
 
     if (!mongoose.isValidObjectId(id)) {
-      return res.status(400).json({
-        error: "Invalid listing ID"
+      return res.status(404).json({
+        error: "Listing not found"
       });
     }
 
@@ -179,9 +178,8 @@ async function handleDelete(req, res) {
       });
     }
 
-    res.json({
-      message: "Listing deleted successfully"
-    });
+    res.status(204).end();
+
   } catch (error) {
     res.status(500).json({
       error: "Failed to delete listing"
